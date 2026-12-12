@@ -544,6 +544,24 @@ async function runCompletion(){
       const w = await webContext(lastUser.content, abortCtl.signal); extraContext = w.text; webSources = w.sources; status('');
     }
     await streamCompletion(c, (t) => { if (!acc) status(''); acc += t; if (!raf) raf = requestAnimationFrame(paint); }, abortCtl.signal, status);
+    // Builder: if the reply was cut off in the middle of a file, ask the AI to finish it (up to 8 times), automatically.
+    for (let round = 1; c.mode === 'builder' && window.Builder && round <= 8; round++){
+      const part = Builder.partialOf(acc); if (!part) break;
+      const cc = Object.assign({}, c, { messages: [...c.messages, { role: 'assistant', content: acc, raw: true },
+        { role: 'user', content: 'Your last reply was cut off while writing "' + part.path + '". Continue that file from EXACTLY the character where it stopped. Do not repeat anything already written and do not start a new <file> tag for it. Finish the file, close it with </file>, then write any remaining files in the same <file path="..."> format.' }] });
+      let more = '';
+      const flush = () => { raf = 0; box.classList.add('cursor'); box.innerHTML = md(acc + more, true); messagesEl.scrollTop = messagesEl.scrollHeight; };
+      toast('Finishing ' + part.path + ' (part ' + (round + 1) + ')…');
+      await streamCompletion(cc, (t) => { more += t; if (!raf) raf = requestAnimationFrame(flush); }, abortCtl.signal, () => {});
+      const m = more.replace(/^\s*```[a-z]*\n?/i, '');
+      const re = new RegExp('^\\s*<file\\s+path\\s*=\\s*["\']' + part.path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '["\']\\s*>');
+      if (re.test(m)){   // it restarted the same file from the top: replace the partial copy
+        const at = acc.lastIndexOf('<file', acc.length);
+        const starts = [...acc.matchAll(/<file\s+path\s*=\s*["'][^"']+["']\s*>/gi)]; const last = starts[starts.length - 1];
+        acc = acc.slice(0, last ? last.index : at) + m.trimStart();
+      } else acc += m;
+      if (!more.trim()) break;
+    }
   } catch(e){
     if (e.name !== 'AbortError') errMsg = friendly(e);
   }

@@ -1,5 +1,5 @@
 // Caches the app shell so Curiox Ai™ opens offline (chat itself still needs the network).
-const CACHE = 'curiox-shell-v8';
+const CACHE = 'curiox-shell-v10';
 const SHELL = ['./', 'index.html', 'styles.css', 'builder.css', 'features.css', 'hljs-theme.css', 'marked.min.js', 'purify.min.js', 'highlight.min.js', 'hub.css', 'hub.js', 'logo.webp', 'icon-192.png', 'icon-512.png', 'builder-core.js', 'builder.js', 'builder-templates.js', 'features.js', 'app.js', 'manifest.json'];
 
 self.addEventListener('install', (e) => {

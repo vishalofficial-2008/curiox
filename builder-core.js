@@ -13,6 +13,7 @@
     '<file path="index.html">',
     '...complete file contents...',
     '</file>',
+    '- Write files in this order: style.css, then script.js, then index.html LAST. Keep every file compact (index.html under about 150 lines; put styles and scripts in their own files, never inline).',
     '- Never use markdown code fences. Never put code outside <file> tags.',
     '- Always write the COMPLETE contents of every file you create or change. Never write "..." or "rest unchanged". Do not include files you did not change.',
     '- To remove a file write: <delete path="old.js"/>',
@@ -118,7 +119,7 @@
     out = out.replace(/<file\s+path\s*=\s*["']([^"']+)["']\s*>[\s\S]*$/i, function (all, p) {
       var cp = cleanPath(p);
       if (!cp) return '';
-      return streaming ? '\n\n> ✍️ Writing **' + cp + '**…' : '\n\n> ⚠️ **' + cp + '** was cut off';
+      return streaming ? '\n\n> ✍️ Writing **' + cp + '**…' : '\n\n> ⏳ **' + cp + '** is not finished yet. Type “continue”.';
     });
     out = out.replace(/<delete\s+path\s*=\s*["']([^"']+)["']\s*\/?>/gi, function (all, p) {
       var cp = cleanPath(p);

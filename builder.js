@@ -347,7 +347,7 @@
   }
 
   function trimHistory(msgs) {
-    var out = msgs.slice(-8).map(function (m) { return m.role === 'assistant' ? { role: 'assistant', content: Core.compact(m.content) } : m; });
+    var out = msgs.slice(-8).map(function (m) { return m.role === 'assistant' && !m.raw ? { role: 'assistant', content: Core.compact(m.content) } : m; });
     while (out.length && out[0].role !== 'user') out.shift();
     return out;
   }
@@ -369,7 +369,7 @@
       refresh(); renderAll();
       if (narrow()) showSide('preview');
     }
-    if (res.truncated) App.toast('The reply hit the length limit, so the last file may be incomplete. Say "finish the file", or raise Max tokens in Settings.');
+    if (res.truncated) App.toast('Almost done. Type "continue" and I will finish the last file.');
     return { before: before };
   }
 
@@ -430,6 +430,6 @@
 
   window.Builder = {
     init: init, sync: sync, applyReply: applyReply, revertTo: revertTo, systemFor: systemFor, trimHistory: trimHistory,
-    chatView: Core.chatView, SUGGESTIONS: Core.EXAMPLES, templateList: templateList, loadTemplate: loadTemplate, _state: st
+    chatView: Core.chatView, partialOf: function (t) { var r = Core.parse(t, { final: false }); return r.partial || null; }, SUGGESTIONS: Core.EXAMPLES, templateList: templateList, loadTemplate: loadTemplate, _state: st
   };
 })();
